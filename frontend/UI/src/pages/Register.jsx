@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 
+// Matches Supabase Auth's default minimum password length.
+const MIN_PASSWORD_LENGTH = 6;
+
 function registrationErrorMessage(error) {
   if (error.name === "AuthRetryableFetchError") {
     return "Can't reach the server. Check your connection and try again.";
@@ -27,6 +30,11 @@ function Register({ goToLogin }) {
 
     if (!trimmedUsername || !trimmedEmail || !password || !confirmPassword) {
       setMessage("Please fill out all fields.");
+      return;
+    }
+
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setMessage(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
       return;
     }
 

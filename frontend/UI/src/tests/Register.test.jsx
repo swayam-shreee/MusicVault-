@@ -85,6 +85,18 @@ describe("Register page", () => {
     expect(supabase.auth.signUp).not.toHaveBeenCalled();
   });
 
+  test("shows an error and skips Supabase when the password is shorter than 6 characters", () => {
+    render(<Register goToLogin={() => {}} />);
+
+    fillForm({ password: "abc12" });
+    clickCreateAccount();
+
+    expect(
+      screen.getByText("Password must be at least 6 characters.")
+    ).toBeInTheDocument();
+    expect(supabase.auth.signUp).not.toHaveBeenCalled();
+  });
+
   test("signs up with the trimmed username in metadata and no client-side profile insert", async () => {
     vi.mocked(supabase.auth.signUp).mockResolvedValueOnce({
       data: {
