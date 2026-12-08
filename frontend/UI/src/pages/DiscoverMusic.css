@@ -151,3 +151,21 @@
     width: 100%;
   }
 }
+
+.recommendation-favorite {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border: 1px solid #8b7cf6;
+  border-radius: 999px;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.recommendation-favorite:disabled {
+  cursor: default;
+  background: #8b7cf6;
+}
