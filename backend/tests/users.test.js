@@ -2,6 +2,9 @@ const request = require("supertest");
 const app = require("../src/app");
 const pool = require("../src/config/database");
 
+// Controller/service tests isolate authentication; see accountFavorites.test.js for real middleware tests.
+jest.mock("../src/authentication/requireAccount", () => (req, res, next) => next());
+
 jest.mock("../src/config/database", () => ({
   query: jest.fn(),
 }));

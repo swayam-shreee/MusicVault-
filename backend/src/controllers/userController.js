@@ -73,15 +73,20 @@ async function savePreferences(req, res, next) {
 
 async function addFavoriteSong(req, res, next) {
   try {
+    const songId = req.body?.songId;
+    if ((typeof songId !== "string" && !Number.isSafeInteger(songId)) || !isValidId(String(songId))) {
+      return res.status(400).json({ error: "Invalid song ID" });
+    }
     const favorite = await userService.addFavoriteSong(
       req.params.userId,
-      req.body.songId
+      songId
     );
 
     res.status(201).json({
       favorite,
     });
   } catch (error) {
+    if (error.code === "23503") return res.status(404).json({ error: "Song not found" });
     next(error);
   }
 }

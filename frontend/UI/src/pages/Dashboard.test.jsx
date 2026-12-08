@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import Dashboard from "./Dashboard";
 
+vi.mock("../lib/useFavorites", () => ({ useFavorites: () => ({ songs: [], likedIds: [], loading: false, error: "", disabled: false, toggleLike: vi.fn(), retry: vi.fn() }) }));
 afterEach(cleanup);
 
 describe("Dashboard", () => {
@@ -48,17 +49,8 @@ describe("Dashboard", () => {
     ).toBeInTheDocument();
   });
 
-  it("toggles the like button on a recently played track", () => {
+  it("does not allow liking hardcoded recently played tracks", () => {
     render(<Dashboard />);
-
-    const likeButton = screen.getByRole("button", { name: "Like Talk To Me" });
-    expect(likeButton).toHaveAttribute("aria-pressed", "false");
-
-    fireEvent.click(likeButton);
-
-    const unlikeButton = screen.getByRole("button", {
-      name: "Unlike Talk To Me",
-    });
-    expect(unlikeButton).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("button", { name: "Like Talk To Me" })).not.toBeInTheDocument();
   });
 });

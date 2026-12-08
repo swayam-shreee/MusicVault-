@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Heart } from "lucide-react";
+import { useFavorites } from "../lib/useFavorites";
 import Header from "../Dashcomponents/Header";
 import Sidebar from "../Dashcomponents/Sidebar";
 import MusicPlayer from "../Dashcomponents/MusicPlayer";
@@ -52,15 +52,7 @@ const recentlyPlayed = [
 
 function Dashboard() {
   const [activeSection, setActiveSection] = useState("home");
-  const [likedIds, setLikedIds] = useState([2]);
-
-  const toggleLike = (id) => {
-    setLikedIds((previous) =>
-      previous.includes(id)
-        ? previous.filter((songId) => songId !== id)
-        : [...previous, id]
-    );
-  };
+  const favorites = useFavorites();
 
   return (
     <div className="dashboard-layout">
@@ -73,7 +65,12 @@ function Dashboard() {
         />
 
         <main className="dashboard-main">
-          {activeSection === "liked" && <LikedSongs />}
+          {favorites.error && (
+            <div role="alert" className="songlist-error">
+              {favorites.error} <button type="button" onClick={favorites.retry}>Retry favorites</button>
+            </div>
+          )}
+          {activeSection === "liked" && <LikedSongs favorites={favorites} />}
           {activeSection === "home" && (
             <>
               {/* BANNER: "Home" + vault image */}
@@ -91,7 +88,6 @@ function Dashboard() {
 
                 <div className="home-recent-list">
                   {recentlyPlayed.map((track) => {
-                    const isLiked = likedIds.includes(track.id);
 
                     return (
                       <div className="home-recent-track" key={track.id}>
@@ -107,15 +103,7 @@ function Dashboard() {
 
                         <span className="home-recent-duration">{track.duration}</span>
 
-                        <button
-                          type="button"
-                          className="home-recent-like"
-                          onClick={() => toggleLike(track.id)}
-                          aria-label={`${isLiked ? "Unlike" : "Like"} ${track.title}`}
-                          aria-pressed={isLiked}
-                        >
-                          <Heart size={20} fill={isLiked ? "currentColor" : "none"} />
-                        </button>
+                        {/* Demo tracks are not catalog IDs; do not save them as favorites. */}
                       </div>
                     );
                   })}
@@ -123,8 +111,8 @@ function Dashboard() {
               </section>
             </>
           )}
-          {activeSection === "browse" && <Browse />}
-          {activeSection === "top" && <TopSongs />}
+          {activeSection === "browse" && <Browse favorites={favorites} />}
+          {activeSection === "top" && <TopSongs favorites={favorites} />}
           {activeSection === "playlists" && <h1>Playlists</h1>}
           {activeSection === "discover" && <DiscoverMusic />}
         </main>
