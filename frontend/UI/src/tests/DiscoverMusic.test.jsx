@@ -88,6 +88,14 @@ describe("Discover Music", () => {
     vi.restoreAllMocks();
   });
 
+  it("shows a Discover Music page heading", () => {
+    render(<DiscoverMusic />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Discover Music" })
+    ).toBeTruthy();
+  });
+
   // TEST 1: Verify the recommendation interface renders
   it("renders genre and mood selectors", () => {
     render(<DiscoverMusic />);
