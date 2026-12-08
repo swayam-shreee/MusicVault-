@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 
+// Matches Supabase Auth's default minimum password length.
+const MIN_PASSWORD_LENGTH = 6;
+
 function Register({ goToLogin }) {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -11,6 +14,11 @@ function Register({ goToLogin }) {
   async function handleRegister() {
     if (!username || !email || !password || !confirmPassword) {
       setMessage("Please fill out all fields.");
+      return;
+    }
+
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setMessage(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
       return;
     }
 
