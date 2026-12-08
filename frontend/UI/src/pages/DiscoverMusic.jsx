@@ -138,6 +138,10 @@ function DiscoverMusic() {
 
   return (
     <section className="discover-container">
+      <div className="discover-heading">
+        <h1>Discover Music</h1>
+      </div>
+
       <p className="discover-description">
         Explore music based on your favorite genres and moods.
         MusicVault prioritizes relevant songs while giving
