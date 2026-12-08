@@ -3,6 +3,14 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import Dashboard from "./Dashboard";
 
+// DiscoverMusic imports the Supabase client, which throws without env vars (as in CI).
+vi.mock("../lib/supabase", () => ({
+  supabase: {
+    auth: {
+      getSession: vi.fn().mockResolvedValue({ data: { session: null }, error: null }),
+    },
+  },
+}));
 vi.mock("../lib/useFavorites", () => ({ useFavorites: () => ({ songs: [], likedIds: [], loading: false, error: "", disabled: false, toggleLike: vi.fn(), retry: vi.fn() }) }));
 afterEach(cleanup);
 
