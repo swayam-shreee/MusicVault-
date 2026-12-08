@@ -73,15 +73,20 @@ async function savePreferences(req, res, next) {
 
 async function addFavoriteSong(req, res, next) {
   try {
+    const songId = req.body?.songId;
+    if ((typeof songId !== "string" && !Number.isSafeInteger(songId)) || !isValidId(String(songId))) {
+      return res.status(400).json({ error: "Invalid song ID" });
+    }
     const favorite = await userService.addFavoriteSong(
       req.params.userId,
-      req.body.songId
+      songId
     );
 
     res.status(201).json({
       favorite,
     });
   } catch (error) {
+    if (error.code === "23503") return res.status(404).json({ error: "Song not found" });
     next(error);
   }
 }
@@ -99,6 +104,34 @@ async function getFavoriteSongs(req, res, next) {
   }
 }
 
+function isValidId(value) {
+  return (
+    /^[1-9]\d{0,18}$/.test(value) &&
+    BigInt(value) <= 9223372036854775807n
+  );
+}
+
+async function removeFavoriteSong(req, res, next) {
+  try {
+    const { userId, songId } = req.params;
+
+    if (!isValidId(userId) || !isValidId(songId)) {
+      return res.status(400).json({
+        error: "Invalid user ID or song ID",
+      });
+    }
+
+    const removed = await userService.removeFavoriteSong(userId, songId);
+    if (!removed) {
+      return res.status(404).json({ error: "Favorite song not found" });
+    }
+
+    return res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   getProfile,
   updateProfile,
@@ -106,4 +139,5 @@ module.exports = {
   savePreferences,
   addFavoriteSong,
   getFavoriteSongs,
+  removeFavoriteSong,
 };

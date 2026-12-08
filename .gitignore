@@ -15,3 +15,6 @@ dist-ssr/
 # Logs
 *.log
 npm-debug.log*
+
+# Mac OS unnecessary files
+**/.DS_Store

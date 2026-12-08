@@ -99,7 +99,9 @@ async function getFavoriteSongs(userId) {
         s.genre,
         s.mood,
         s.tempo,
-        s.audio_url
+        s.audio_url,
+        s.cover_url,
+        f.liked_at
       FROM favorite_songs f
       JOIN songs s ON f.song_id = s.id
       WHERE f.user_id = $1
@@ -111,6 +113,18 @@ async function getFavoriteSongs(userId) {
   return result.rows;
 }
 
+async function removeFavoriteSong(userId, songId) {
+  const result = await pool.query(
+    `
+      DELETE FROM favorite_songs
+      WHERE user_id = $1 AND song_id = $2
+    `,
+    [userId, songId]
+  );
+
+  return result.rowCount > 0;
+}
+
 module.exports = {
   getProfile,
   updateProfile,
@@ -118,4 +132,5 @@ module.exports = {
   savePreferences,
   addFavoriteSong,
   getFavoriteSongs,
+  removeFavoriteSong,
 };
