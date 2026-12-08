@@ -77,6 +77,12 @@ create table if not exists public.favorite_songs (
 
 create index if not exists favorite_songs_song_id_idx on public.favorite_songs (song_id);
 
+-- Links a backend user to the Supabase Auth account that signs in. The
+-- backend creates the users row on the first authenticated request.
+alter table public.users
+  add column if not exists auth_user_id uuid unique
+  references auth.users (id) on delete cascade;
+
 alter table public.songs            enable row level security;
 alter table public.global_top_100   enable row level security;
 alter table public.users            enable row level security;

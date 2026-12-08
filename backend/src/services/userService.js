@@ -111,7 +111,50 @@ async function getFavoriteSongs(userId) {
   return result.rows;
 }
 
+async function findOrCreateUserByAuthId(authUserId, email) {
+  const existing = await pool.query(
+    `
+      SELECT id
+      FROM users
+      WHERE auth_user_id = $1
+    `,
+    [authUserId]
+  );
+
+  if (existing.rows[0]) {
+    return existing.rows[0].id;
+  }
+
+  // ON CONFLICT covers two first requests from the same user racing here.
+  const created = await pool.query(
+    `
+      INSERT INTO users (auth_user_id, email)
+      VALUES ($1, $2)
+      ON CONFLICT (auth_user_id)
+      DO UPDATE SET auth_user_id = EXCLUDED.auth_user_id
+      RETURNING id
+    `,
+    [authUserId, email]
+  );
+
+  return created.rows[0].id;
+}
+
+async function removeFavoriteSong(userId, songId) {
+  const result = await pool.query(
+    `
+      DELETE FROM favorite_songs
+      WHERE user_id = $1 AND song_id = $2
+    `,
+    [userId, songId]
+  );
+
+  return result.rowCount > 0;
+}
+
 module.exports = {
+  findOrCreateUserByAuthId,
+  removeFavoriteSong,
   getProfile,
   updateProfile,
   getPreferences,
