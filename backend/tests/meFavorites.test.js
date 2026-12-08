@@ -132,6 +132,37 @@ describe("/api/v1/me/favorites", () => {
     expect(pool.query.mock.calls[1][1]).toEqual([BACKEND_USER_ID, "5"]);
   });
 
+  test("POST logs a favorite event for the recommendation feedback loop", async () => {
+    mockSignedIn();
+    pool.query
+      .mockResolvedValueOnce({ rows: [{ user_id: BACKEND_USER_ID, song_id: "5" }] })
+      .mockResolvedValueOnce({ rows: [] });
+
+    await request(app)
+      .post("/api/v1/me/favorites")
+      .set("Authorization", AUTH_HEADER)
+      .send({ songId: 5 });
+
+    const [sql, params] = pool.query.mock.calls[2];
+    expect(sql).toMatch(/INSERT INTO recommendation_events/);
+    expect(params).toEqual([BACKEND_USER_ID, "favorite", expect.any(String), ["5"], [null]]);
+  });
+
+  test("POST still succeeds when logging the favorite event fails", async () => {
+    mockSignedIn();
+    pool.query
+      .mockResolvedValueOnce({ rows: [{ user_id: BACKEND_USER_ID, song_id: "5" }] })
+      .mockRejectedValueOnce(new Error("relation does not exist"));
+    jest.spyOn(console, "error").mockImplementation(() => {});
+
+    const response = await request(app)
+      .post("/api/v1/me/favorites")
+      .set("Authorization", AUTH_HEADER)
+      .send({ songId: 5 });
+
+    expect(response.status).toBe(201);
+  });
+
   test.each([["abc"], [-1], [0], [1.5], [null], [undefined], ["12345678901234567890"]])(
     "POST rejects songId %p with 400",
     async (songId) => {
