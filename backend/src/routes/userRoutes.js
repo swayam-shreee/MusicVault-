@@ -12,4 +12,9 @@ router.put("/:userId/preferences", userController.savePreferences);
 router.get("/:userId/favorites", userController.getFavoriteSongs);
 router.post("/:userId/favorites", userController.addFavoriteSong);
 
+router.delete(
+  "/:userId/favorites/:songId",
+  userController.removeFavoriteSong
+);
+
 module.exports = router;
