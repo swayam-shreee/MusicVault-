@@ -1,5 +1,9 @@
 const userService = require("../services/userService");
 const { parseSongId } = require("../utils/songId");
+const {
+  EVENT_TYPES,
+  recordEventsSafely,
+} = require("../services/recommendationEventService");
 
 const FOREIGN_KEY_VIOLATION = "23503";
 const INVALID_SONG_ID = "songId must be a positive integer";
@@ -26,6 +30,13 @@ async function addFavorite(req, res, next) {
 
   try {
     const favorite = await userService.addFavoriteSong(req.user.id, songId);
+
+    await recordEventsSafely({
+      userId: req.user.id,
+      eventType: EVENT_TYPES.FAVORITE,
+      songIds: [songId],
+      requestId: req.requestId,
+    });
 
     res.status(201).json({ favorite });
   } catch (error) {
