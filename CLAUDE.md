@@ -49,12 +49,13 @@ CI (`.github/workflows/ci.yml`) runs all three suites plus the frontend build an
 
 ## Architecture
 
-**Request flow for recommendations:** frontend → `GET /api/v1/recommendations` (backend) → `recommendationService` queries every row in the Postgres `songs` table → POSTs them to the Python engine's `/rank` (URL from `RECOMMENDATION_ENGINE_URL`, 5s timeout) → returns `data.recommendations`. The Python engine holds no data of its own for `/rank`; it only scores the songs it receives. Scores: genre match +60, mood match +30, discovery bonus 0–10 (lower `popularity` scores higher). It also dedupes by `id` and tolerates NULL fields. Its `GET /recommendations` endpoint ranks the fixture `tests/fixtures/songs.json` instead and serves as a standalone demo/test path.
+**Request flow for recommendations:** frontend → `GET /api/v1/recommendations` (backend, optional `Authorization: Bearer <Supabase access token>`) → `recommendationService`. For a signed-in user it first loads `user_preferences` (first saved genre/mood become default filters) and `favorite_songs`. It then selects candidate songs in SQL (songs sharing a normalized genre word or the mood; no filter when neither is given), least-popular first, capped at 500 → POSTs them plus `profile: { favorites }` to the Python engine's `/rank` (URL from `RECOMMENDATION_ENGINE_URL`, 5s timeout) → logs an `impression` event per returned song for signed-in users → returns `data.recommendations`. The Python engine holds no data of its own for `/rank`; it only scores what it receives. Scoring lives in `recommendation-engine/src/scoring.py`: genre exact +45 / shared genre word +25, mood +20, discovery 0–20 (lower `popularity` scores higher), plus taste from favorites (genre share ×6, mood share ×4, favorite artist +5, tempo within 40 BPM of the favorites' median up to +5). When genre or mood is requested, songs matching neither are dropped. Favorited songs are excluded, at most 2 songs per artist are returned, and rows without an `id` are skipped. Text is normalized the same way in Python, the backend JS and SQL (lowercase, hyphens/underscores/slashes → spaces); keep them in sync. Its `GET /recommendations` endpoint ranks the fixture `tests/fixtures/songs.json` instead and serves as a standalone demo/test path.
 
 **Backend layering:** `routes/` → `controllers/` (parse and validate input, call `next(error)` on failure) → `services/` (SQL via the shared `pool` from `config/database.js`, external HTTP calls). `app.js` builds the Express app without listening, and `server.js` adds dotenv, a DB ping and `listen`. Tests import `app.js` directly with supertest. The server still starts if the DB is unreachable.
 
 **API conventions:**
-- REST resources live under `/api/v1/*` (`songs`, `users`, `recommendations`, `health`). The Spotify routes are unversioned: `/api/auth/spotify` (OAuth redirect/callback) and `/api/spotify`.
+- REST resources live under `/api/v1/*` (`songs`, `users`, `me`, `recommendations`, `health`). The Spotify routes are unversioned: `/api/auth/spotify` (OAuth redirect/callback) and `/api/spotify`.
+- Auth: `middleware/authenticate.js` verifies Supabase access tokens (ES256/RS256 via the project JWKS, using `jose` v5 because the backend is CommonJS) and sets `req.user = { id, authUserId }`, creating the backend `users` row on first sign-in (`users.auth_user_id` → `auth.users.id`). `optionalAuth` serves guests but rejects a bad token with 401; `requireAuth` protects `/api/v1/me/*` (favorites GET/POST/DELETE) and `POST /api/v1/recommendations/events` (client-reported `play` events). The older `/api/v1/users/:userId/*` routes do not check identity.
 - Errors go through `middleware/errorHandler.js`: it returns `{ error, requestId }`, uses `err.status` when that is 4xx/5xx, and masks every 5xx as "Internal server error". The `requestId` middleware runs first, and `securityLogger`/`services/securityMonitor.js` log security events.
 - Spotify OAuth tokens and the `state` value live in `express-session` (`req.session.spotifyAccessToken`, etc.). `spotifyTrackNormalizer.js` maps Spotify API tracks to the app's song shape.
 
@@ -63,12 +64,12 @@ CI (`.github/workflows/ci.yml`) runs all three suites plus the frontend build an
 **Frontend:**
 - There is no router. `App.jsx` switches pages through a `page` state string and passes navigation callbacks (`goToLogin`, `goToDashboard`, …) as props.
 - Auth (sign up, login, password reset, recovery) uses `supabase.auth` directly from `src/lib/supabase.js`. A `PASSWORD_RECOVERY` auth event routes to `ResetPassword`.
-- Song and recommendation data comes from the Express backend at `VITE_API_BASE_URL` (default `http://localhost:3001`).
+- Song and recommendation data comes from the Express backend at `VITE_API_BASE_URL` (default `http://localhost:3001`). `src/lib/api.js` (`apiFetch`, `getAccessToken`) adds the Supabase access token for signed-in calls; `DiscoverMusic.jsx` uses it.
 - `pages/` holds full screens, `Dashcomponents/` holds pieces of the dashboard, and tests live in `src/tests/`.
 
-**Data:** The Supabase `profiles` table (`id` → `auth.users.id`, unique `username`) uses RLS `auth.uid() = id`; see `docs/database-auth.md`. The backend's Postgres has the `songs` and `global_top_100` tables (`global_top_100.song_id` → `songs.id`).
+**Data:** The Supabase `profiles` table (`id` → `auth.users.id`, unique `username`) uses RLS `auth.uid() = id`; see `docs/database-auth.md`. The backend's tables are defined in `supabase/setup.sql`: `songs`, `global_top_100` (`song_id` → `songs.id`), `users` (bigint ids, `auth_user_id` links to Supabase Auth), `user_preferences`, `favorite_songs`, and `recommendation_events` (`impression` / `favorite` / `play`, with position and request id). Event logging that happens as a side effect never fails the request (`recordEventsSafely`).
 
 ## Environment
 
-- `backend/.env`: see `.env.example` (`PORT`, `DB_*`, `DB_SSL`, `SPOTIFY_*`, `SESSION_SECRET`, optional `RECOMMENDATION_ENGINE_URL`).
+- `backend/.env`: see `.env.example` (`PORT`, `DB_*`, `DB_SSL`, `SPOTIFY_*`, `SESSION_SECRET`, `SUPABASE_URL` for token verification, optional `RECOMMENDATION_ENGINE_URL`).
 - `frontend/UI/.env`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, optional `VITE_API_BASE_URL`.

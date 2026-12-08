@@ -88,8 +88,58 @@ def test_rank_recommendations_success():
 
     assert data["total"] == 2
     assert data["recommendations"][0]["title"] == "Believer"
-    assert data["recommendations"][0]["score"] == 91.0
-    assert data["recommendations"][1]["score"] == 61.5
+    assert data["recommendations"][0]["score"] == 67.0
+    assert data["recommendations"][1]["score"] == 48.0
+
+
+def test_rank_excludes_favorites_from_profile():
+    payload = {
+        "songs": [
+            {"id": "1", "artist": "A", "genre": "rock", "popularity": 10},
+            {"id": "2", "artist": "B", "genre": "rock", "popularity": 20},
+        ],
+        "genre": "rock",
+        "profile": {
+            "favorites": [{"id": 1, "artist": "A", "genre": "rock"}],
+        },
+    }
+
+    response = client.post("/rank", json=payload)
+
+    assert response.status_code == 200
+    assert [r["id"] for r in response.json()["recommendations"]] == ["2"]
+
+
+def test_rank_skips_malformed_rows_instead_of_failing():
+    payload = {
+        "songs": [
+            {"title": "No id", "genre": "rock"},
+            {"id": "ok", "genre": "rock", "popularity": 50},
+        ],
+        "genre": "rock",
+    }
+
+    response = client.post("/rank", json=payload)
+
+    assert response.status_code == 200
+    assert response.json()["total"] == 1
+
+
+def test_rank_rejects_profile_with_non_list_favorites():
+    response = client.post(
+        "/rank",
+        json={"songs": [], "profile": {"favorites": "rock"}},
+    )
+
+    assert response.status_code == 422
+
+
+def test_rank_rejects_too_many_songs():
+    songs = [{"id": i} for i in range(1001)]
+
+    response = client.post("/rank", json={"songs": songs})
+
+    assert response.status_code == 422
 
 
 def test_rank_recommendations_empty_songs():
@@ -150,5 +200,5 @@ def test_rank_prioritizes_lesser_known_songs():
 
     assert data["total"] == 2
     assert data["recommendations"][0]["title"] == "Hidden Gem"
-    assert data["recommendations"][0]["score"] == 98.5
-    assert data["recommendations"][1]["score"] == 90.5
+    assert data["recommendations"][0]["score"] == 82.0
+    assert data["recommendations"][1]["score"] == 66.0

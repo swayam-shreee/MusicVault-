@@ -77,3 +77,15 @@ Its only dependencies are FastAPI and uvicorn. The git history calls it "content
 3. Use `user_preferences` and `favorite_songs` for personalisation.
 
 Real machine learning (such as audio-feature similarity or learning from user behaviour) only makes sense after these, once there is enough data to learn from.
+
+## Update (December 2026): personalization without ML
+
+A four-voice review concluded that ML is premature: there was no interaction data to learn from, and engagement-trained models tend to favor popular songs, which works against MusicVault's goal. The suggested priorities above are now done:
+
+- **`/rank` skips bad rows.** Rows without an `id`, and non-object rows, are skipped. A non-numeric popularity gets the neutral discovery bonus.
+- **Filtering happens in SQL.** The backend sends only songs that share a genre word or the mood, least-popular first, capped at 500.
+- **Personalization.** The backend now verifies Supabase logins. Signed-in users' favorites are sent to the engine as a taste profile, and saved preferences fill in missing genre/mood filters. Favorites can be saved from the Discover page.
+- **Discovery has real weight.** Within one genre, the gap between a popularity-10 song and a popularity-90 song is now 16 points (was 8). At most 2 songs per artist are returned.
+- **Feedback loop.** `recommendation_events` records impressions, favorites and plays, so recommendation quality can be measured before considering ML.
+
+The full scoring rules are in `recommendation-engine/src/scoring.py` and in CLAUDE.md.

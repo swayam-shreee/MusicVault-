@@ -54,11 +54,21 @@ def recommendations(
             detail="Recommendation dataset unavailable",
         )
 
+MAX_RANK_SONGS = 1000
+
+
+class TasteProfileRequest(BaseModel):
+    favorites: list[dict[str, Any]] = Field(
+        default_factory=list, max_length=MAX_RANK_SONGS
+    )
+
+
 class RecommendationRequest(BaseModel):
-    songs: list[dict[str, Any]]
+    songs: list[dict[str, Any]] = Field(max_length=MAX_RANK_SONGS)
     genre: str | None = None
     mood: str | None = None
     limit: int = Field(default=10, ge=1, le=50)
+    profile: TasteProfileRequest | None = None
 
 
 @app.post("/rank")
@@ -68,6 +78,7 @@ def rank_recommendations(request: RecommendationRequest):
         genre=request.genre,
         mood=request.mood,
         limit=request.limit,
+        profile=request.profile.model_dump() if request.profile else None,
     )
 
     return {

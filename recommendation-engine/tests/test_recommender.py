@@ -134,8 +134,8 @@ def test_discovery_bonus_scores():
         mood="energetic"
     )
 
-    assert results[0]["score"] == 98.0
-    assert results[1]["score"] == 91.0
+    assert results[0]["score"] == 81.0
+    assert results[1]["score"] == 67.0
 
 
 def test_missing_popularity():
@@ -153,7 +153,7 @@ def test_missing_popularity():
         mood="energetic"
     )
 
-    assert results[0]["score"] == 95.0
+    assert results[0]["score"] == 75.0
 
 
 def test_popularity_clamped():
@@ -176,8 +176,8 @@ def test_popularity_clamped():
     )
 
     assert results[0]["id"] == "too_low"
-    assert results[0]["score"] == 70.0
-    assert results[1]["score"] == 60.0
+    assert results[0]["score"] == 65.0
+    assert results[1]["score"] == 45.0
 
 
 def test_genre_match_prioritized_over_obscurity():
