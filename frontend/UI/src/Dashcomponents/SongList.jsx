@@ -52,9 +52,14 @@ function SongList({ mode }) {
 
         if (controller.signal.aborted) return;
 
-        setSongs(data.songs || []);
+        const fetchedSongs = data.songs || [];
+        const displayedSongs = isTop
+          ? fetchedSongs.slice(0, 10)
+          : fetchedSongs;
+
+        setSongs(displayedSongs);
         setTotal(
-          isTop ? data.total : data.pagination?.total ?? 0
+          isTop ? displayedSongs.length : data.pagination?.total ?? 0
         );
         setTotalPages(
           isTop
@@ -154,7 +159,7 @@ function SongList({ mode }) {
     <section className={`${prefix}-page`}>
       <div className={`${prefix}-heading`}>
         <h1>
-          {isTop ? "Global Top 100" : "Browse Music Catalog"}
+          {isTop ? "Global Top 10" : "Browse Music Catalog"}
         </h1>
         <span>{total} tracks</span>
       </div>
