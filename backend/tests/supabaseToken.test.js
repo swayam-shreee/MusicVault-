@@ -87,6 +87,21 @@ describe("Supabase access token verification", () => {
     await expect(verify("not-a-jwt")).rejects.toMatchObject({ status: 401 });
   });
 
+  test("default verifier rejects a malformed token before fetching keys", async () => {
+    const original = process.env.SUPABASE_URL;
+    process.env.SUPABASE_URL = "https://example.supabase.co/";
+
+    try {
+      await expect(verifyAccessToken("not-a-jwt")).rejects.toMatchObject({ status: 401 });
+    } finally {
+      if (original === undefined) {
+        delete process.env.SUPABASE_URL;
+      } else {
+        process.env.SUPABASE_URL = original;
+      }
+    }
+  });
+
   test("fails as a server error when SUPABASE_URL is not configured", async () => {
     const original = process.env.SUPABASE_URL;
     delete process.env.SUPABASE_URL;
