@@ -99,7 +99,9 @@ async function getFavoriteSongs(userId) {
         s.genre,
         s.mood,
         s.tempo,
-        s.audio_url
+        s.audio_url,
+        s.cover_url,
+        f.liked_at
       FROM favorite_songs f
       JOIN songs s ON f.song_id = s.id
       WHERE f.user_id = $1

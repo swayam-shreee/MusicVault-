@@ -8,7 +8,7 @@ const API_BASE_URL = (
 
 const PAGE_SIZE = 20;
 
-function SongList({ mode }) {
+function SongList({ mode, favorites }) {
   const isTop = mode === "top";
   const prefix = isTop ? "top" : "browse";
 
@@ -19,13 +19,13 @@ function SongList({ mode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [likedIds, setLikedIds] = useState([]);
+  const { likedIds, toggleLike, disabled } = favorites;
   const [selectedId, setSelectedId] = useState(null);
   const [selectedSong, setSelectedSong] = useState(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState("");
 
-  // Load the catalog or Global Top 100 from the backend.
+  // Load the catalog or Global Top 10 from the backend.
   useEffect(() => {
     const controller = new AbortController();
 
@@ -53,14 +53,9 @@ function SongList({ mode }) {
         if (controller.signal.aborted) return;
 
         const fetchedSongs = data.songs || [];
-        const displayedSongs = isTop
-          ? fetchedSongs.slice(0, 10)
-          : fetchedSongs;
-
+        const displayedSongs = isTop ? fetchedSongs.slice(0, 10) : fetchedSongs;
         setSongs(displayedSongs);
-        setTotal(
-          isTop ? displayedSongs.length : data.pagination?.total ?? 0
-        );
+        setTotal(isTop ? displayedSongs.length : data.pagination?.total ?? 0);
         setTotalPages(
           isTop
             ? 1
@@ -146,15 +141,6 @@ function SongList({ mode }) {
     };
   }, [selectedId]);
 
-  // Temporary visual likes, not yet saved to Supabase.
-  const toggleLike = (id) => {
-    setLikedIds((previous) =>
-      previous.includes(id)
-        ? previous.filter((songId) => songId !== id)
-        : [...previous, id]
-    );
-  };
-
   return (
     <section className={`${prefix}-page`}>
       <div className={`${prefix}-heading`}>
@@ -231,7 +217,8 @@ function SongList({ mode }) {
                   type="button"
                   className={`${prefix}-like`}
                   onClick={() => toggleLike(id)}
-                  title="Preview like (not saved to account)"
+                  disabled={disabled}
+                  title={isLiked ? "Remove from liked songs" : "Save to liked songs"}
                   aria-label={`${isLiked ? "Unlike" : "Like"
                     } ${track.title}`}
                   aria-pressed={isLiked}
