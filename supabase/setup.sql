@@ -36,6 +36,29 @@ create policy "Users can update own profile"
   using ((select auth.uid()) = id)
   with check ((select auth.uid()) = id);
 
+-- Create the profile row when Supabase creates the auth user, from the
+-- username Register.jsx passes in signUp metadata. Runs server-side, so it
+-- works before the user has a session (email confirmation on), and a taken
+-- username rolls back the whole sign-up instead of leaving an orphan user.
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer set search_path = ''
+as $$
+begin
+  if new.raw_user_meta_data ->> 'username' is not null then
+    insert into public."Music Vault" (id, username)
+    values (new.id, new.raw_user_meta_data ->> 'username');
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
 -- ---------------------------------------------------------------------------
 -- 2. Backend tables (backend/src/services/*.js)
 -- ---------------------------------------------------------------------------

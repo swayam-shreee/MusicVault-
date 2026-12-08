@@ -11,6 +11,11 @@ const errorHandler = require("./middleware/errorHandler");
 const recommendationRoutes = require("./routes/recommendationRoutes");
 const securityLogger = require("./middleware/securityLogger");
 const requestId = require("./middleware/requestId");
+const isProduction = process.env.NODE_ENV === "production";
+
+if (isProduction && !process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET must be set in production");
+}
 
 const app = express();
 
@@ -31,7 +36,7 @@ app.use(
 
     cookie: {
       httpOnly: true,
-      secure: false,
+      secure: isProduction,
       sameSite: "lax"
     }
   })

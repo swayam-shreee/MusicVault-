@@ -3,62 +3,29 @@ import { Heart, Music2, Search } from "lucide-react";
 
 import "./LikedSongs.css";
 
-// Placeholder data until Spotify/Supabase integration
-const initialLikedSongs = [
-  {
-    id: 1,
-    title: "IT'S GOING DOWN",
-    album: "IT'S GOING DOWN",
-    artist: "The Vanished People, WaMi",
-    duration: "1:59",
-    albumCover: "/images/going-down.jpg",
-    dateAdded: "2026-10-28",
-  },
-  {
-    id: 2,
-    title: "Talk To Me",
-    album: "Spinning Around",
-    artist: "Mina Okabe",
-    duration: "2:57",
-    albumCover: "/images/talk-to-me.jpg",
-    dateAdded: "2026-11-01",
-  },
-];
-
-function LikedSongs() {
-  const songs = initialLikedSongs;
+function LikedSongs({ favorites }) {
+  const { songs, toggleLike, disabled, loading, error } = favorites;
   const [sortMode, setSortMode] = useState("all");
   const [search, setSearch] = useState("");
 
-  const [removedSongs, setRemovedSongs] = useState([]);
-
-  const toggleLike = (id) => {
-    setRemovedSongs((previous) =>
-      previous.includes(id)
-        ? previous.filter((songId) => songId !== id)
-        : [...previous, id]
-    );
-  };
-
   const visibleSongs = songs
-    .filter((song) => !removedSongs.includes(song.id))
     .filter((song) => {
       const query = search.toLowerCase();
 
       return (
         song.title.toLowerCase().includes(query) ||
         song.artist.toLowerCase().includes(query) ||
-        song.album.toLowerCase().includes(query)
+        (song.album || "").toLowerCase().includes(query)
       );
     })
     .sort((a, b) => {
       if (sortMode === "recent") {
-        return new Date(b.dateAdded) - new Date(a.dateAdded);
+        return (Date.parse(b.liked_at) || 0) - (Date.parse(a.liked_at) || 0);
       }
-      return a.id - b.id;
+      return 0;
     });
 
-  const likedCount = songs.length - removedSongs.length;
+  const likedCount = songs.length;
 
   return (
     <section className="liked-page">
@@ -100,7 +67,9 @@ function LikedSongs() {
       </div>
 
       {/* SONG LIST */}
-      {visibleSongs.length > 0 ? (
+      {loading ? (
+        <p role="status">Loading liked songs...</p>
+      ) : error && songs.length === 0 ? null : visibleSongs.length > 0 ? (
         <div className="liked-list">
           {visibleSongs.map((song, index) => (
             <div className="liked-track" key={song.id}>
@@ -109,9 +78,9 @@ function LikedSongs() {
               <div className="liked-cover">
                 <Music2 size={20} className="liked-cover-fallback" />
 
-                {song.albumCover && (
+                {song.cover_url && (
                   <img
-                    src={song.albumCover}
+                    src={song.cover_url}
                     alt={`${song.album} cover`}
                     onError={(event) => {
                       event.currentTarget.style.display = "none";
@@ -123,16 +92,17 @@ function LikedSongs() {
               <div className="liked-info">
                 <span className="liked-title">{song.title}</span>
                 <span className="liked-artist">
-                  {song.artist} • {song.album}
+                  {song.artist}{song.album ? ` • ${song.album}` : ""}
                 </span>
               </div>
 
-              <span className="liked-duration">{song.duration}</span>
+              <span className="liked-duration">{song.tempo ? `${song.tempo} BPM` : "—"}</span>
 
               <button
                 type="button"
                 className="liked-like"
                 onClick={() => toggleLike(song.id)}
+                disabled={disabled}
                 aria-label={`Unlike ${song.title}`}
                 title="Remove from liked songs"
               >

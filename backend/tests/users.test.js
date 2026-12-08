@@ -2,6 +2,9 @@ const request = require("supertest");
 const app = require("../src/app");
 const pool = require("../src/config/database");
 
+// Controller/service tests isolate authentication; see accountFavorites.test.js for real middleware tests.
+jest.mock("../src/authentication/requireAccount", () => (req, res, next) => next());
+
 jest.mock("../src/config/database", () => ({
   query: jest.fn(),
 }));
@@ -139,5 +142,52 @@ describe("User API", () => {
     expect(response.status).toBe(200);
     expect(response.body.total).toBe(1);
     expect(response.body.songs[0].title).toBe("Favorite Song");
+  });
+});
+
+describe("DELETE favorite song", () => {
+  test("successfully removes a favorite song", async () => {
+    pool.query.mockResolvedValueOnce({ rowCount: 1 });
+    const response = await request(app).delete("/api/v1/users/1/favorites/5");
+    expect(response.status).toBe(204);
+    expect(response.text).toBe("");
+    expect(pool.query).toHaveBeenCalledTimes(1);
+    expect(pool.query).toHaveBeenCalledWith(
+      expect.stringMatching(/DELETE FROM favorite_songs\s+WHERE user_id = \$1 AND song_id = \$2/),
+      ["1", "5"]
+    );
+  });
+
+  test("returns 404 when the favorite does not exist", async () => {
+    pool.query.mockResolvedValueOnce({ rowCount: 0 });
+    const response = await request(app).delete("/api/v1/users/1/favorites/999");
+    expect(response.status).toBe(404);
+    expect(response.body.error).toBe("Favorite song not found");
+  });
+
+  test.each([
+    ["abc", "5"], ["1", "abc"], ["0", "5"], ["1", "0"],
+    ["-1", "5"], ["1", "-5"], ["1.5", "5"], ["1", "2.5"],
+    ["9223372036854775808", "5"], ["1", "9223372036854775808"],
+  ])("rejects invalid IDs: userId=%s, songId=%s", async (userId, songId) => {
+    const response = await request(app).delete(`/api/v1/users/${userId}/favorites/${songId}`);
+    expect(response.status).toBe(400);
+    expect(response.body.error).toBe("Invalid user ID or song ID");
+    expect(pool.query).not.toHaveBeenCalled();
+  });
+
+  test("returns 500 when the database fails", async () => {
+    pool.query.mockRejectedValueOnce(new Error("Database connection failed"));
+    const response = await request(app).delete("/api/v1/users/1/favorites/5");
+    expect(response.status).toBe(500);
+    expect(response.body.error).toBe("Internal server error");
+  });
+
+  test("returns 404 when removing the same favorite twice", async () => {
+    pool.query.mockResolvedValueOnce({ rowCount: 1 }).mockResolvedValueOnce({ rowCount: 0 });
+    const firstResponse = await request(app).delete("/api/v1/users/1/favorites/5");
+    const secondResponse = await request(app).delete("/api/v1/users/1/favorites/5");
+    expect(firstResponse.status).toBe(204);
+    expect(secondResponse.status).toBe(404);
   });
 });
