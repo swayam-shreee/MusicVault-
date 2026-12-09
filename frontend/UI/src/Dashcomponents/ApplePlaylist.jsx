@@ -13,12 +13,12 @@ export default function ApplePlaylist({ selectedSong, onSelectSong }) {
     async function loadPlaylist() {
       try {
         const response = await apiFetch("/api/v1/apple-playlist", { signal: controller.signal });
-        if (!response.ok) throw new Error("Unable to load Apple's Top 10 songs.");
+        if (!response.ok) throw new Error("Unable to load selected playlist.");
         const data = await response.json();
         if (!Array.isArray(data.songs)) throw new Error("Invalid chart response.");
         if (!controller.signal.aborted) setState({ loading: false, error: "", songs: data.songs, previewLookupFailed: data.previewLookupFailed });
       } catch {
-        if (!controller.signal.aborted) setState({ loading: false, error: "Unable to load Apple's Top 10 songs. Please try again.", songs: [], previewLookupFailed: false });
+        if (!controller.signal.aborted) setState({ loading: false, error: "Unable to load selected playlist. Please try again.", songs: [], previewLookupFailed: false });
       }
     }
     loadPlaylist();
