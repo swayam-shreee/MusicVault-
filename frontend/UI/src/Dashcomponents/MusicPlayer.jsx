@@ -7,17 +7,19 @@ function formatTime(seconds) {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
-function PreviewPlayer({ song, volume, setVolume, toggleMute }) {
+function TrackPlayer({ song, volume, setVolume, toggleMute }) {
   const audioRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [duration, setDuration] = useState(song?.previewUrl ? 30 : 0);
+  const isLocal = Boolean(song?.audioUrl);
+  const audioUrl = song?.audioUrl || song?.previewUrl;
+  const [duration, setDuration] = useState(isLocal ? song.durationSeconds || 0 : song?.previewUrl ? 30 : 0);
   const [error, setError] = useState("");
-  const playable = Boolean(song?.previewUrl);
+  const playable = Boolean(audioUrl);
 
   useEffect(() => {
     const audio = audioRef.current;
-    // Explicitly stop the old preview when changing tracks or leaving the tab.
+    // Explicitly stop the old track when changing tracks or leaving the tab.
     return () => { if (audio) audio.pause(); };
   }, []);
 
@@ -37,7 +39,7 @@ function PreviewPlayer({ song, volume, setVolume, toggleMute }) {
       if (audio.ended) audio.currentTime = 0;
       await audio.play();
     } catch (err) {
-      if (err?.name !== "AbortError") setError("Preview could not play. Try again.");
+      if (err?.name !== "AbortError") setError(isLocal ? "Song could not play. Try again." : "Preview could not play. Try again.");
     }
   }
 
@@ -53,7 +55,7 @@ function PreviewPlayer({ song, volume, setVolume, toggleMute }) {
       {playable && (
         <audio
           ref={audioRef}
-          src={song.previewUrl}
+          src={audioUrl}
           preload="none"
           onLoadedMetadata={event => {
             const length = event.currentTarget.duration;
@@ -65,7 +67,7 @@ function PreviewPlayer({ song, volume, setVolume, toggleMute }) {
           onEnded={() => setIsPlaying(false)}
           onError={() => {
             setIsPlaying(false);
-            setError("This preview is unavailable. Try again.");
+            setError(isLocal ? "This song is unavailable. Try again." : "This preview is unavailable. Try again.");
           }}
         />
       )}
@@ -75,16 +77,16 @@ function PreviewPlayer({ song, volume, setVolume, toggleMute }) {
         </div>
         <div className="player-song-info">
           <span className="player-song-title">{song?.title || "No song selected"}</span>
-          <span className="player-song-artist">{song?.artist || "Select a song in Spotify Playlist 1"}</span>
-          {song && <span className="player-preview-note">{playable ? "Song preview" : "Preview unavailable"}</span>}
+          <span className="player-song-artist">{song?.artist || "Select a song in Spotify Playlist 1 or Spotify2"}</span>
+          {song && <span className="player-preview-note">{isLocal ? "Full song" : playable ? "Song preview" : "Preview unavailable"}</span>}
         </div>
-        <button className="player-icon-button player-like" aria-label="Like song" type="button" disabled title="Apple previews are not part of the saved catalog"><Heart size={19} /></button>
+        <button className="player-icon-button player-like" aria-label="Like song" type="button" disabled title="This song is not part of the saved catalog"><Heart size={19} /></button>
       </div>
       <div className="player-center">
         <div className="player-controls">
           <button className="player-icon-button" aria-label="Shuffle" type="button" disabled><Shuffle size={19} /></button>
           <button className="player-icon-button" aria-label="Previous song" type="button" disabled><SkipBack size={21} fill="currentColor" /></button>
-          <button className="player-play-button" onClick={togglePlayback} aria-label={isPlaying ? "Pause" : "Play"} title={isPlaying ? "Pause preview" : "Play preview"} type="button" disabled={!playable}>
+          <button className="player-play-button" onClick={togglePlayback} aria-label={isPlaying ? "Pause" : "Play"} title={isPlaying ? (isLocal ? "Pause song" : "Pause preview") : (isLocal ? "Play song" : "Play preview")} type="button" disabled={!playable}>
             {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
           </button>
           <button className="player-icon-button" aria-label="Next song" type="button" disabled><SkipForward size={21} fill="currentColor" /></button>
@@ -120,5 +122,5 @@ export default function MusicPlayer({ song = null }) {
     }
   }
 
-  return <PreviewPlayer key={`${song?.id ?? "none"}:${song?.previewUrl ?? ""}`} song={song} volume={volume} setVolume={setVolume} toggleMute={toggleMute} />;
+  return <TrackPlayer key={`${song?.id ?? "none"}:${song?.audioUrl ?? song?.previewUrl ?? ""}`} song={song} volume={volume} setVolume={setVolume} toggleMute={toggleMute} />;
 }

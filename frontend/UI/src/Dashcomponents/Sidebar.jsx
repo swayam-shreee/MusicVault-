@@ -9,6 +9,7 @@ const sections = [
   { id: "browse", label: "Browse", icon: "♫" },
   { id: "top", label: "Top Songs", icon: "★" },
   { id: "apple", label: "Spotify Playlist 1", icon: "☷" },
+  { id: "spotify2", label: "Spotify2", icon: "☷" },
   { id: "discover", label: "Discover Music", icon: "✦" },
 ];
 
