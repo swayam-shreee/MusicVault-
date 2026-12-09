@@ -1,0 +1,9 @@
+.apple-description { color: #9fb3b6; line-height: 1.5; }
+.apple-track { gap: 12px; }
+.apple-track.apple-selected { background: rgba(224, 180, 92, 0.13); box-shadow: inset 3px 0 #e0b45c; }
+.apple-select { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; padding: 4px 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.apple-select:focus-visible { outline: 2px solid #e0b45c; outline-offset: 3px; }
+.apple-cover { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; flex-shrink: 0; background: #12343b; color: #9fb3b6; border-radius: 4px; overflow: hidden; }
+.apple-cover img { width: 100%; height: 100%; object-fit: cover; }
+.apple-preview-status { flex-shrink: 0; color: #9fb3b6; font-size: 12px; }
+@media (max-width: 800px) { .apple-track { flex-wrap: wrap; } .apple-select { flex-basis: 100%; } .apple-preview-status { white-space: normal; max-width: 90px; } }
