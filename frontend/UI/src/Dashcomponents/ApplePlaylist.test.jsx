@@ -16,15 +16,17 @@ const success = () => ({ ok: true, json: async () => ({ songs: tracks, previewLo
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); });
 
-describe("Apple Playlist playback", () => {
+describe("Spotify Playlist 1 playback", () => {
   it("loads the chart, selects without autoplay, plays the exact preview and stops when leaving", async () => {
     apiFetch.mockResolvedValue(success());
     const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
     const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
     const { container } = render(<Dashboard />);
-    fireEvent.click(screen.getByRole("button", { name: "Apple Playlist" }));
-    expect(screen.getByRole("heading", { name: "Apple Playlist" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Apple Playlist" })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(screen.getByRole("button", { name: "Spotify Playlist 1" }));
+    expect(screen.getByRole("heading", { name: "Spotify Playlist 1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Spotify Playlist 1" }).querySelector(".sidebar-icon").textContent).toBe(screen.getByRole("button", { name: "Playlists" }).querySelector(".sidebar-icon").textContent);
+    expect(screen.queryByText(/Discover the most-played songs on Apple Music/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Spotify Playlist 1" })).toHaveAttribute("aria-current", "page");
     const first = await screen.findByRole("button", { name: "Select First Song by First Artist" });
     expect(apiFetch).toHaveBeenCalledWith("/api/v1/apple-playlist", expect.objectContaining({ signal: expect.anything() }));
     expect(screen.queryByRole("link", { name: /iTunes Store|Apple Music/i })).not.toBeInTheDocument();
@@ -54,7 +56,7 @@ describe("Apple Playlist playback", () => {
   it("offers retry when loading the chart fails", async () => {
     apiFetch.mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce(success());
     render(<Dashboard />);
-    fireEvent.click(screen.getByRole("button", { name: "Apple Playlist" }));
+    fireEvent.click(screen.getByRole("button", { name: "Spotify Playlist 1" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Unable to load");
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByRole("button", { name: "Select First Song by First Artist" })).toBeInTheDocument();

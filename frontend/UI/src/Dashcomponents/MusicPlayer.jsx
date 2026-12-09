@@ -75,7 +75,7 @@ function PreviewPlayer({ song, volume, setVolume, toggleMute }) {
         </div>
         <div className="player-song-info">
           <span className="player-song-title">{song?.title || "No song selected"}</span>
-          <span className="player-song-artist">{song?.artist || "Select a song in Apple Playlist"}</span>
+          <span className="player-song-artist">{song?.artist || "Select a song in Spotify Playlist 1"}</span>
           {song && <span className="player-preview-note">{playable ? "Song preview" : "Preview unavailable"}</span>}
         </div>
         <button className="player-icon-button player-like" aria-label="Like song" type="button" disabled title="Apple previews are not part of the saved catalog"><Heart size={19} /></button>

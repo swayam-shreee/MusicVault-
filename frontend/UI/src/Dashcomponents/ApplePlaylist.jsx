@@ -33,9 +33,8 @@ export default function ApplePlaylist({ selectedSong, onSelectSong }) {
 
   return (
     <section className="apple-playlist">
-      <div className="top-heading"><h1>Apple Playlist</h1><span>Top 10 · USA</span></div>
-      <p className="apple-description">Discover the most-played songs on Apple Music. Select a song, then press Play in the music player to hear its preview.</p>
-      {state.loading && <p role="status">Loading Apple Playlist…</p>}
+      <div className="top-heading"><h1>Spotify Playlist 1</h1><span>Top 10 · USA</span></div>
+      {state.loading && <p role="status">Loading Spotify Playlist 1…</p>}
       {state.error && <p role="alert">{state.error} <button type="button" onClick={retry}>Retry</button></p>}
       {!state.loading && state.previewLookupFailed && <p role="alert">Preview lookup is temporarily unavailable. <button type="button" onClick={retry}>Retry</button></p>}
       {!state.loading && !state.error && state.songs.length === 0 && <p>No songs are available right now.</p>}
