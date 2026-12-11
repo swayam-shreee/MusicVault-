@@ -8,10 +8,22 @@ vi.mock("../lib/supabase", () => ({ supabase: { auth: { getSession: vi.fn().mock
 vi.mock("../lib/useFavorites", () => ({ useFavorites: () => ({ songs: [], likedIds: [], loading: false, error: "", disabled: false, toggleLike: vi.fn(), retry: vi.fn() }) }));
 vi.mock("../lib/api", () => ({ apiFetch: vi.fn(), getAccessToken: vi.fn(), API_BASE_URL: "http://localhost:3001" }));
 
+// Keep real metadata and cover assets, but do not require ignored MP3 files in CI.
+vi.mock("../lib/localSongs", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    localSongs: actual.localSongs.map(song => ({
+      ...song,
+      audioUrl: `/test-audio/${encodeURIComponent(song.filename)}`,
+    })),
+  };
+});
+
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe("Spotify2 local playback", () => {
-  it("lists three tagged tracks and plays each original MP3 through MusicPlayer", () => {
+  it("lists three tagged tracks and requests playback through MusicPlayer using mocked audio URLs", () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
     const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
     const { container } = render(<Dashboard />);
