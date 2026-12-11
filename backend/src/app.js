@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const session = require("express-session");
+const applePlaylistRoutes = require("./routes/applePlaylistRoutes");
 const songRoutes = require("./routes/songRoutes");
 const spotifyAuthRoutes = require("./routes/spotifyAuthRoutes");
 const spotifyRoutes = require("./routes/spotifyRoutes");
@@ -54,6 +55,7 @@ app.get("/api/v1/health", (req, res) => {
 
 
 app.use("/api/v1/songs", songRoutes);
+app.use("/api/v1/apple-playlist", applePlaylistRoutes);
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/me", meRoutes);
 app.use("/api/v1/recommendations", recommendationRoutes);
