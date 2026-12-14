@@ -11,6 +11,7 @@ const errorHandler = require("./middleware/errorHandler");
 const recommendationRoutes = require("./routes/recommendationRoutes");
 const securityLogger = require("./middleware/securityLogger");
 const requestId = require("./middleware/requestId");
+const { corsOptionsDelegate } = require("./middleware/corsConfig");
 const isProduction = process.env.NODE_ENV === "production";
 
 if (isProduction && !process.env.SESSION_SECRET) {
@@ -20,7 +21,7 @@ if (isProduction && !process.env.SESSION_SECRET) {
 const app = express();
 
 app.use(requestId);
-app.use(cors());
+app.use(cors(corsOptionsDelegate));
 app.use(express.json());
 app.use(securityLogger);
 
