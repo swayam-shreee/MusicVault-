@@ -315,3 +315,13 @@
     gap: 10px;
   }
 }
+.player-icon-button:disabled, .player-play-button:disabled, .player-slider:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+.player-preview-note { font-size: 10px; color: #9fb3b6; }
+.player-preview-error { font-size: 11px; color: #f0c97a; text-align: center; }
+@media (max-width: 900px) {
+  .player-song { gap: 6px; }
+}

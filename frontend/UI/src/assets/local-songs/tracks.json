@@ -1,0 +1,35 @@
+[
+  {
+    "id": "local:01 Danger Zone.mp3",
+    "rank": 1,
+    "filename": "01 Danger Zone.mp3",
+    "title": "Danger Zone",
+    "artist": "Kenny Loggins",
+    "album": "Top Gun Soundtrack",
+    "genre": "Soundtrack",
+    "durationSeconds": 214.467,
+    "cover": "cover-1.jpg"
+  },
+  {
+    "id": "local:Meaty_20Cheesy_20Boys_20-_20Ultimate_20Cheeseburger_20-_20Updated_20Cover.mp3",
+    "rank": 2,
+    "filename": "Meaty_20Cheesy_20Boys_20-_20Ultimate_20Cheeseburger_20-_20Updated_20Cover.mp3",
+    "title": "Ultimate Cheeseburger",
+    "artist": "Meaty Cheesy Boys",
+    "album": "Plugged",
+    "genre": "default",
+    "durationSeconds": 200.814,
+    "cover": "cover-2.jpg"
+  },
+  {
+    "id": "local:Wilson Phillips - Hold On (Single Edit) [Remastered] (musify.club).mp3",
+    "rank": 3,
+    "filename": "Wilson Phillips - Hold On (Single Edit) [Remastered] (musify.club).mp3",
+    "title": "Hold On",
+    "artist": "Wilson Phillips",
+    "album": "Bridesmaids (Original Motion Picture Soundtrack)",
+    "genre": "Soundtrack",
+    "durationSeconds": 222.015,
+    "cover": "cover-3.jpg"
+  }
+]

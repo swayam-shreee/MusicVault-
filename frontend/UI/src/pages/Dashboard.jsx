@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useFavorites } from "../lib/useFavorites";
 import Header from "../Dashcomponents/Header";
 import Sidebar from "../Dashcomponents/Sidebar";
+import ApplePlaylist from "../Dashcomponents/ApplePlaylist";
+import LocalPlaylist from "../Dashcomponents/LocalPlaylist";
 import MusicPlayer from "../Dashcomponents/MusicPlayer";
 import LikedSongs from "../Dashcomponents/LikedSongs";
 import Browse from "../Dashcomponents/Browse";
@@ -53,6 +55,12 @@ const recentlyPlayed = [
 function Dashboard() {
   const [activeSection, setActiveSection] = useState("home");
   const favorites = useFavorites();
+  const [selectedSong, setSelectedSong] = useState(null);
+
+  function changeSection(section) {
+    if (section !== activeSection) setSelectedSong(null);
+    setActiveSection(section);
+  }
 
   return (
     <div className="dashboard-layout">
@@ -61,7 +69,7 @@ function Dashboard() {
       <div className="dashboard-body">
         <Sidebar
           activeSection={activeSection}
-          onSectionChange={setActiveSection}
+          onSectionChange={changeSection}
         />
 
         <main className="dashboard-main">
@@ -112,13 +120,19 @@ function Dashboard() {
             </>
           )}
           {activeSection === "browse" && <Browse favorites={favorites} />}
+          {activeSection === "apple" && (
+            <ApplePlaylist selectedSong={selectedSong} onSelectSong={setSelectedSong} />
+          )}
+          {activeSection === "spotify2" && (
+            <LocalPlaylist selectedSong={selectedSong} onSelectSong={setSelectedSong} />
+          )}
           {activeSection === "top" && <TopSongs favorites={favorites} />}
           {activeSection === "playlists" && <h1>Playlists</h1>}
           {activeSection === "discover" && <DiscoverMusic />}
         </main>
       </div>
 
-      <MusicPlayer />
+      <MusicPlayer song={selectedSong} />
     </div>
   );
 }
