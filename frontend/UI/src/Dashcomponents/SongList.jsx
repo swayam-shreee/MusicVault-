@@ -8,7 +8,7 @@ const API_BASE_URL = (
 
 const PAGE_SIZE = 20;
 
-function SongList({ mode, favorites }) {
+function SongList({ mode, favorites, title }) {
   const isTop = mode === "top";
   const prefix = isTop ? "top" : "browse";
 
@@ -145,7 +145,7 @@ function SongList({ mode, favorites }) {
     <section className={`${prefix}-page`}>
       <div className={`${prefix}-heading`}>
         <h1>
-          {isTop ? "Global Top 10" : "Browse Music Catalog"}
+          {title ?? (isTop ? "Global Top 10" : "Browse Music Catalog")}
         </h1>
         <span>{total} tracks</span>
       </div>
