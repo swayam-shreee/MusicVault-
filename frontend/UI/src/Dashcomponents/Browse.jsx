@@ -1,8 +1,8 @@
 import SongList from "./SongList";
 import "./Browse.css";
 
-function Browse({ favorites }) {
-  return <SongList mode="browse" favorites={favorites} />;
+function Browse({ favorites, title }) {
+  return <SongList mode="browse" favorites={favorites} title={title} />;
 }
 
 export default Browse;
