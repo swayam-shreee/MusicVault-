@@ -130,7 +130,7 @@ function Home({ goToLogin }) {
               {tracks !== null && tracks.length > 0 && (
                 <>
                   <h2 className="vault-home-tracks-title">
-                    Your top tracks ({tracks.length})
+                    Your top {Math.min(tracks.length,TRACKS_SHOWN)} tracks
                   </h2>
 
                   <ol className="vault-home-tracks">
